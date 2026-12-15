@@ -16,11 +16,13 @@ export function HeroVisual({
   products,
   template = DEFAULT_HERO_TEMPLATE,
   priority = true,
+  autoPlay = true,
 }: {
   products: HomeProduct[];
   template?: HeroTemplateId;
   priority?: boolean;
+  autoPlay?: boolean;
 }) {
   const Template = HERO_TEMPLATE_COMPONENTS[template];
-  return <Template products={products} priority={priority} />;
+  return <Template products={products} priority={priority} autoPlay={autoPlay} />;
 }

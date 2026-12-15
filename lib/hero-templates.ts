@@ -36,6 +36,12 @@ export const HERO_TEMPLATES = [
       "Susunan dua kolom yang sama, tetapi tiap foto adalah kartu dua sisi yang berputar sendiri dan menampilkan produk lain di baliknya.",
   },
   {
+    id: "coverflow",
+    name: "Coverflow Carousel",
+    description:
+      "Satu foto di tengah dengan kartu yang sedikit miring di sisinya. Koleksi berganti pelan di beranda dan bisa digeser secara manual.",
+  },
+  {
     id: "column-360",
     name: "Kolom 360°",
     description:

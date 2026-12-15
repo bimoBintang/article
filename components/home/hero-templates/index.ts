@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import type { HeroTemplateId } from "@/lib/hero-templates";
 import { HeroColumn360 } from "./column-360";
+import { HeroCoverflow } from "./coverflow";
 import { HeroEditorialGrid } from "./editorial-grid";
 import { HeroEditorialGrid3D } from "./editorial-grid-3d";
 import { HeroOrbit3D } from "./orbit-3d";
@@ -20,5 +21,6 @@ export const HERO_TEMPLATE_COMPONENTS: Record<
   "orbit-flat": HeroOrbitFlat,
   "editorial-grid": HeroEditorialGrid,
   "editorial-grid-3d": HeroEditorialGrid3D,
+  "coverflow": HeroCoverflow,
   "column-360": HeroColumn360,
 };

@@ -95,6 +95,7 @@ export function HeroTemplatePicker({
                     products={products}
                     template={template.id}
                     priority={false}
+                    autoPlay={false}
                   />
                 </div>
               </div>

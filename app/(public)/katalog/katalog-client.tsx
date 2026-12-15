@@ -66,13 +66,13 @@ export default function KatalogClient({
  onChange={(e) => setSearch(e.target.value)}
  placeholder="Cari produk..."
  aria-label="Cari produk"
- className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+ className="min-h-11 w-full min-w-0 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-primary sm:w-56"
  />
  <select
  value={category}
  onChange={(e) => setCategory(e.target.value)}
  aria-label="Filter kategori"
- className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+ className="min-h-11 w-full min-w-0 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-primary sm:w-auto sm:max-w-56"
  >
  <option value="ALL">Semua Kategori</option>
  {categories.map((c) => (
@@ -88,7 +88,7 @@ export default function KatalogClient({
  Menampilkan {filtered.length} dari {products.length} produk
  </p>
 
- <div className="grid grid-cols-3 gap-2 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+ <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-6 lg:grid-cols-3">
  {filtered.length > 0 ? (
  filtered.map((product, index) => (
  <ProductCard
@@ -130,9 +130,9 @@ function ProductCard({
  return (
  <Link
  href={`/produk/${product.slug}`}
- className="group block overflow-hidden rounded-xl border border-zinc-200 bg-white transition-all duration-200 hover:shadow-xl"
+ className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink sm:overflow-hidden sm:rounded-xl sm:border sm:border-zinc-200 sm:bg-white sm:transition-colors sm:hover:border-zinc-300"
  >
- <div className="relative h-28 overflow-hidden bg-zinc-100 sm:h-48">
+ <div className="relative aspect-[3/4] overflow-hidden bg-zinc-100 sm:aspect-auto sm:h-48">
  {product.thumbnail_url ? (
  <Image
  src={product.thumbnail_url}
@@ -142,26 +142,29 @@ function ProductCard({
  loading={priority ? undefined : "lazy"}
  quality={85}
  className="object-cover transition-transform duration-300 group-hover:scale-105"
- sizes="(max-width: 768px) 100vw, 33vw"
+ sizes="(min-width: 1280px) 398px, (min-width: 1024px) calc(33.33vw - 29px), (min-width: 640px) calc(50vw - 30px), calc(50vw - 22px)"
  />
  ) : (
  <ImagePlaceholder label={product.name} />
  )}
- <span className="absolute left-1 top-1 max-w-[calc(100%-0.5rem)] truncate rounded-full bg-white/90 px-1.5 py-0.5 text-[9px] font-semibold sm:left-2 sm:top-2 sm:max-w-none sm:px-2 sm:py-1 sm:text-xs text-zinc-800 backdrop-blur">
+ <span className="absolute left-2 top-2 hidden max-w-[calc(100%-1rem)] truncate rounded-full bg-white/90 px-2 py-1 text-xs font-semibold text-zinc-800 backdrop-blur sm:block">
  {product.category}
  </span>
  </div>
- <div className="p-2 sm:p-4">
- <h3 className="mb-1 line-clamp-2 text-xs font-bold leading-tight transition-colors sm:text-lg sm:leading-normal group-hover:text-primary">
+ <div className="mt-2 sm:mt-0 sm:p-4">
+ <h3 className="line-clamp-2 text-sm leading-snug font-medium wrap-anywhere text-ink underline-offset-4 group-hover:underline sm:mb-1 sm:text-lg sm:leading-normal sm:font-bold">
  {product.name}
  </h3>
+ {product.category && (
+ <p className="mt-0.5 truncate text-xs text-muted sm:hidden">{product.category}</p>
+ )}
  {product.description && (
  <p className="mb-3 hidden line-clamp-2 text-sm text-zinc-500 sm:block">
  {product.description}
  </p>
  )}
- <div className="flex items-center justify-between gap-2">
- <span className="text-[11px] font-medium text-foreground sm:text-base">
+ <div className="mt-0.5 flex items-center justify-between gap-2 sm:mt-0">
+ <span className="min-w-0 text-xs font-medium wrap-anywhere text-ink sm:text-base">
  {displayPrice(product.base_price, showPrice)}
  </span>
  <span className="hidden text-sm font-medium text-primary sm:inline">Lihat 3D</span>

@@ -251,14 +251,9 @@ export default async function Home() {
                 </Link>
               </Reveal>
 
-              {/* 3 kolom di mobile (produk ke-4 disembunyikan agar baris penuh), 2 di tablet, 4 di desktop */}
-              <div className="mt-10 grid grid-cols-3 gap-x-2 gap-y-8 sm:mt-14 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-4">
+              <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-6 sm:mt-14 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-4">
                 {featured.map((product, i) => (
-                  <Reveal
-                    key={product.id}
-                    delay={i * 0.06}
-                    className={i >= 3 ? "hidden sm:block" : undefined}
-                  >
+                  <Reveal key={product.id} delay={i * 0.06}>
                     <HomeProductCard
                       product={product}
                       has3d={with3d.has(product.id)}

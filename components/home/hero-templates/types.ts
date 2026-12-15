@@ -15,4 +15,6 @@ export type HeroTemplateProps = {
    * di admin mengirim false agar tidak ikut memicu preload.
    */
   priority?: boolean;
+  /** Putar template interaktif di beranda. Pratinjau admin mengirim false. */
+  autoPlay?: boolean;
 };
