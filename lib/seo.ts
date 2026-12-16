@@ -28,7 +28,7 @@ export const SITE_KEYWORDS = [
   "jasa pemotretan katalog",
   "layanan foto produk UMKM",
   "katalog produk fashion online",
-  "foto produk siap jualan",
+  "konsultasi gratis foto produk",
   "preview 3D fashion",
   "UMKM fashion Indonesia",
   "foto produk untuk e-commerce",
@@ -145,7 +145,7 @@ export function buildMetadata(
 }
 
 /**
- * Metadata halaman yang tidak boleh terindeks (keranjang, request, login, admin).
+ * Metadata halaman yang tidak boleh terindeks (request, login, admin).
  * `path` dipakai agar canonical menunjuk halaman itu sendiri, bukan beranda.
  */
 export function noIndexMetadata(title: string, path?: string): Metadata {

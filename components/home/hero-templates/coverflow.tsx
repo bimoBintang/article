@@ -2,16 +2,45 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from "react";
+import { Pause, Play } from "lucide-react";
+import {
+  useEffect, useRef, useState, useSyncExternalStore,
+  type KeyboardEvent, type PointerEvent,
+} from "react";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
-import { EmptyHero } from "./shared";
 import type { HeroTemplateProps } from "./types";
 
 const SWIPE_THRESHOLD = 40;
-const SLIDE_DELAY_MS = 8000;
+const SLIDE_DELAY_MS = 2500;
 const MOTION_PREFERENCE = "(prefers-reduced-motion: reduce)";
 const IMAGE_SIZES =
-  "(min-width: 1280px) 327px, (min-width: 1024px) 27vw, (min-width: 720px) 376px, (min-width: 640px) calc(56vw - 27px), calc(56vw - 18px)";
+  "(min-width: 1280px) 246px, (min-width: 1024px) calc(21vw - 24px), (min-width: 720px) 216px, (min-width: 640px) calc(32vw - 15px), (min-width: 472px) calc(32vw - 10px), calc(58vw - 19px)";
+const PLACEHOLDER_CLASS = "bg-zinc-200 dark:bg-zinc-200 [&>span]:sr-only";
+
+const carouselClass = "@container mx-auto w-full max-w-2xl";
+const stageClass = "relative aspect-[1/0.97] @min-[440px]:aspect-5/3 lg:@min-[440px]:aspect-10/7";
+const frameClass = "absolute left-1/2 top-1/2 aspect-2/3 w-[58%] rounded-[10px] @min-[940px]:w-[32%] lg:@min-[940px]:w-[42%]";
+const cardClass = `${frameClass}
+  pointer-events-none shadow-[0_8px_15px_-9px_rgb(0_0_0/0.35)]
+  [transform:translate3d(calc(-50%_+_var(--coverflow-x)),-50%,var(--coverflow-depth))_scale(var(--coverflow-scale))]
+  transition-[transform,opacity] duration-[900ms] ease-[cubic-bezier(0.25,0.72,0.25,1)] motion-reduce:transition-none`;
+
+// Horizontal shifts from center, ordered by slot offset (-3 through 3).
+const slotShiftClasses = [
+  "[--coverflow-x:-156%] @min-[440px]:[--coverflow-x:-188%] lg:@min-[440px]:[--coverflow-x:-176%]",
+  "[--coverflow-x:-104%] @min-[440px]:[--coverflow-x:-136%] lg:@min-[440px]:[--coverflow-x:-128%]",
+  "[--coverflow-x:-58%] @min-[440px]:[--coverflow-x:-86%] lg:@min-[440px]:[--coverflow-x:-76%]",
+  "[--coverflow-x:0%]",
+  "[--coverflow-x:58%] @min-[440px]:[--coverflow-x:86%] lg:@min-[440px]:[--coverflow-x:76%]",
+  "[--coverflow-x:104%] @min-[440px]:[--coverflow-x:136%] lg:@min-[440px]:[--coverflow-x:128%]",
+  "[--coverflow-x:156%] @min-[440px]:[--coverflow-x:188%] lg:@min-[440px]:[--coverflow-x:176%]",
+];
+const depthClasses = [
+  "[--coverflow-depth:0px] [--coverflow-scale:1]",
+  "[--coverflow-depth:-16px] [--coverflow-scale:0.76] @min-[440px]:[--coverflow-scale:0.75]",
+  "[--coverflow-depth:-32px] [--coverflow-scale:0.6]",
+  "[--coverflow-depth:-48px] [--coverflow-scale:0.6]",
+];
 
 const frameFocus =
   "focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ink";
@@ -80,12 +109,22 @@ export function HeroCoverflow({ products, priority = true, autoPlay = true }: He
     };
   }, [rotating, position]);
 
-  if (count === 0) return <EmptyHero />;
+  if (count === 0) {
+    return (
+      <div className={carouselClass}>
+        <div className={stageClass}>
+          <ImagePlaceholder
+            className={`${frameClass} ${PLACEHOLDER_CLASS} h-auto -translate-x-1/2 -translate-y-1/2 overflow-hidden`}
+          />
+        </div>
+      </div>
+    );
+  }
 
   const current = wrap(position, count);
   const activeProduct = products[current];
   // Keep adjacent positions mounted as cards cross the start/end of the product list.
-  const offsets = count === 1 ? [0] : [-2, -1, 0, 1, 2];
+  const offsets = count === 1 ? [0] : [-3, -2, -1, 0, 1, 2, 3];
 
   function step(direction: -1 | 1) {
     if (count < 2) return;
@@ -128,7 +167,7 @@ export function HeroCoverflow({ products, priority = true, autoPlay = true }: He
       role="group"
       aria-label="Koleksi produk terbaru"
       aria-roledescription="karosel"
-      className="relative mx-auto w-full max-w-2xl"
+      className={`${carouselClass} relative`}
       onKeyDown={handleKeyDown}
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") setHovered(true);
@@ -144,14 +183,15 @@ export function HeroCoverflow({ products, priority = true, autoPlay = true }: He
       {rotationAvailable && (
         <button
           type="button"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-20 focus:border focus:border-ink focus:bg-paper focus:px-3 focus:py-2 focus:text-sm focus:text-ink"
+          aria-label={paused ? "Lanjutkan pergantian foto" : "Jeda pergantian foto"}
+          className="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:top-2 focus-visible:left-2 focus-visible:z-20 focus-visible:grid focus-visible:size-11 focus-visible:place-items-center focus-visible:rounded-full focus-visible:border focus-visible:border-ink focus-visible:bg-paper focus-visible:text-ink"
           onClick={() => setPaused((value) => !value)}
         >
-          {paused ? "Lanjutkan pergantian foto" : "Jeda pergantian foto"}
+          {paused ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
         </button>
       )}
       <div
-        className="relative aspect-5/4 overflow-clip [touch-action:pan-y_pinch-zoom] select-none"
+        className={`${stageClass} overflow-visible [touch-action:pan-y_pinch-zoom] select-none`}
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerCancel={(event) => {
@@ -166,27 +206,30 @@ export function HeroCoverflow({ products, priority = true, autoPlay = true }: He
           event.stopPropagation();
         }}
       >
-        <div className="absolute inset-0 [perspective:1100px] [transform-style:preserve-3d]">
+        <div className="absolute inset-0 perspective-[1200px] transform-3d">
           {offsets.map((offset) => {
             const slot = position + offset;
             const product = products[wrap(slot, count)];
             const distance = Math.abs(offset);
-            const centered = offset === 0;
-            const visible = distance <= 1 && (count !== 2 || offset >= 0);
+            const hidden = distance > 2
+              || (offset === -1 && count === 2)
+              || (distance === 2 && (count < 4 || (count === 4 && offset < 0)));
+            const selectable = distance === 1 && !hidden;
             const preload = priority && slot === 0;
+            const visibilityClass = hidden ? "opacity-0" : distance === 2 ? "opacity-0 @min-[440px]:opacity-100" : "";
 
             return (
               <div
                 key={slot}
-                aria-hidden={!visible || undefined}
-                className="absolute left-1/2 top-1/2 aspect-4/5 w-[56%] bg-paper shadow-[0_18px_28px_-22px_rgba(0,0,0,0.35)] transition-[transform,opacity] duration-[1100ms] ease-[cubic-bezier(0.25,0.72,0.25,1)] motion-reduce:transition-none"
-                style={{
-                  opacity: centered ? 1 : visible ? 0.84 : 0,
-                  pointerEvents: visible ? undefined : "none",
-                  transform: `translate3d(${offset * 50 - 50}%, -50%, ${-distance * 72}px) rotateY(${-Math.sign(offset) * 24}deg) scale(${centered ? 1 : 0.86})`,
-                }}
+                data-distance={distance}
+                data-hidden={hidden || undefined}
+                aria-hidden={!selectable || undefined}
+                className={`${cardClass} ${slotShiftClasses[offset + 3]} ${depthClasses[distance]} ${visibilityClass}`}
               >
-                <div aria-hidden className="relative size-full">
+                <div
+                  aria-hidden
+                  className="relative size-full overflow-hidden rounded-[inherit] bg-paper"
+                >
                   {product.thumbnail_url ? (
                     <Image
                       src={product.thumbnail_url}
@@ -196,19 +239,19 @@ export function HeroCoverflow({ products, priority = true, autoPlay = true }: He
                       preload={preload}
                       loading={preload ? undefined : "lazy"}
                       quality={85}
-                      sizes={IMAGE_SIZES}
+                      sizes={priority ? IMAGE_SIZES : "224px"}
                       className="object-cover"
                     />
                   ) : (
-                    <ImagePlaceholder label={product.name} />
+                    <ImagePlaceholder label={product.name} className={PLACEHOLDER_CLASS} />
                   )}
                 </div>
-                {visible && !centered && (
+                {selectable && (
                   <button
                     type="button"
                     aria-label={`Tampilkan ${product.name}`}
                     tabIndex={-1}
-                    className={`absolute inset-0 size-full cursor-pointer ${frameFocus}`}
+                    className={`pointer-events-auto absolute inset-0 size-full cursor-pointer rounded-[inherit] ${frameFocus}`}
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={(event) => {
                       if (document.activeElement === event.currentTarget) {
@@ -226,15 +269,8 @@ export function HeroCoverflow({ products, priority = true, autoPlay = true }: He
           ref={productLink}
           href={`/produk/${activeProduct.slug}`}
           aria-label={`Lihat detail ${activeProduct.name}`}
-          className={`absolute left-1/2 top-1/2 z-10 block aspect-4/5 w-[56%] -translate-x-1/2 -translate-y-1/2 ${frameFocus}`}
-        />
-      </div>
-
-      <div className="min-h-18 min-w-0 border-t border-line pt-3 sm:min-h-21 sm:pt-4" aria-live={rotating ? "off" : "polite"} aria-atomic="true">
-        {activeProduct.category && (
-          <p className="truncate text-xs text-muted">{activeProduct.category}</p>
-        )}
-        <p className="line-clamp-2 text-sm font-semibold wrap-anywhere text-ink sm:text-base">{activeProduct.name}</p>
+          className={`${frameClass} z-10 block -translate-x-1/2 -translate-y-1/2 ${frameFocus}`}
+          />
       </div>
     </div>
   );

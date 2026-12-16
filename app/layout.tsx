@@ -27,6 +27,10 @@ export const metadata: Metadata = buildMetadata({
     google: SITE_VERIFICATION.google || undefined,
     yandex: SITE_VERIFICATION.bing || undefined,
   },
+  icons: {
+    icon: [{ url: "/favicon.ico" }],
+    apple: [{ url: "/apple-icon.png" }],
+  },
 });
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

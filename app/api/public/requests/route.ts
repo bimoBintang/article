@@ -110,7 +110,7 @@ const customSchema = requestSchema.omit({ items: true }).extend({
 });
 
 function validationError(issue: z.core.$ZodIssue | undefined) {
-  // Kesalahan pada item keranjang tidak punya kolom di form: biarkan jadi pesan umum
+  // Kesalahan pada item pesanan tidak punya kolom di form: biarkan jadi pesan umum
   const field =
     issue?.path?.length && issue.path[0] !== "items"
       ? issue.path.join(".")
@@ -147,7 +147,7 @@ export async function POST(req: Request) {
 
     if (!parsed.success) {
       const issue = parsed.error.issues?.[0];
-      // Kesalahan pada item keranjang tidak punya kolom di form: biarkan jadi pesan umum
+      // Kesalahan pada item pesanan tidak punya kolom di form: biarkan jadi pesan umum
       const field =
         issue?.path?.length && issue.path[0] !== "items"
           ? issue.path.join(".")

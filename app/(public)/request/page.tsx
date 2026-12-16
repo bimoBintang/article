@@ -2,10 +2,13 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Check } from "lucide-react";
 import { z } from "zod";
 import type { Package } from "@/types";
 import type { PublicSettings } from "@/lib/settings";
+import { modelGenderLabel } from "@/lib/model-gender";
+import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import {
  EMPTY_MODEL_SELECTION,
  ModelPicker,
@@ -43,6 +46,21 @@ const requestSchema = z.object({
  }),
 });
 
+type PendingOrder = {
+ productId: string;
+ productName?: string;
+ productSlug?: string;
+ productThumbnail?: string | null;
+ packageId: string | null;
+ packageName?: string;
+ packagePrice?: number | null;
+ customLookCount: number | null;
+ customPhotoCount: number | null;
+ modelGender: string | null;
+ modelNotes: string | null;
+ quantity: number;
+};
+
 export default function RequestPage() {
  const [formData, setFormData] = useState<{
  name: string;
@@ -65,10 +83,11 @@ export default function RequestPage() {
  const [submitting, setSubmitting] = useState(false);
  const [submitted, setSubmitted] = useState(false);
  const [requestNumber, setRequestNumber] = useState<string | null>(null);
- const [cart, setCart] = useState<any[]>([]);
+ const [pendingOrder, setPendingOrder] = useState<PendingOrder | null>(null);
+ const [orderReady, setOrderReady] = useState(false);
 
  // Opsi "Customize": brief sendiri + referensi + paket + model
- const [mode, setMode] = useState<"template" | "custom">("template");
+ const [mode, setMode] = useState<"template" | "custom">("custom");
  const [customTitle, setCustomTitle] = useState("");
  const [customDesc, setCustomDesc] = useState("");
  const [refImages, setRefImages] = useState<RefImage[]>([]);
@@ -92,12 +111,51 @@ export default function RequestPage() {
  }, []);
 
  useEffect(() => {
+ const load = () => {
  try {
- const saved = localStorage.getItem("ekatalog_cart");
- setCart(saved ? JSON.parse(saved) : []);
- } catch {
- setCart([]);
+ const params = new URLSearchParams(window.location.search);
+ const fromProduct = params.get("from") === "product";
+ const raw = localStorage.getItem("ekatalog_pending_order");
+ if (fromProduct && raw) {
+ const parsed = JSON.parse(raw) as PendingOrder;
+ if (parsed?.productId) {
+ setPendingOrder(parsed);
+ setMode("template");
+ setOrderReady(true);
+
+ // Lengkapi detail produk/paket untuk ringkasan
+ const packageIds = parsed.packageId ? [parsed.packageId] : [];
+ fetch("/api/public/catalog", {
+ method: "POST",
+ headers: { "Content-Type": "application/json" },
+ body: JSON.stringify({ productIds: [parsed.productId], packageIds }),
+ })
+ .then((r) => (r.ok ? r.json() : null))
+ .then((data) => {
+ const product = data?.products?.[0];
+ const pkg = data?.packages?.[0];
+ setPendingOrder((prev) =>
+ prev
+ ? {
+ ...prev,
+ productName: product?.name ?? prev.productName,
+ productSlug: product?.slug ?? prev.productSlug,
+ productThumbnail: product?.thumbnail_url ?? prev.productThumbnail,
+ ...(pkg?.name ? { packageName: pkg.name, packagePrice: pkg.base_price } : {}),
  }
+ : prev
+ );
+ })
+ .catch(() => {});
+ return;
+ }
+ }
+ } catch {
+ // abaikan payload tidak valid
+ }
+ setOrderReady(true);
+ };
+ queueMicrotask(load);
  }, []);
 
  // Validasi bagian Customize; dipanggil juga saat data kontak belum valid agar semua
@@ -144,6 +202,12 @@ export default function RequestPage() {
 
  const validated = parsed.data;
 
+ if (mode === "template" && !pendingOrder) {
+ setErrors({ _form: "Pilih produk terlebih dahulu dari halaman katalog." });
+ setSubmitting(false);
+ return;
+ }
+
  let customBody: Record<string, unknown> | null = null;
  if (mode === "custom") {
  const { e, resolved } = collectCustomErrors();
@@ -167,16 +231,20 @@ export default function RequestPage() {
  }
 
  try {
- const cartItems = cart.map((item: any) => ({
- productId: item.productId ?? null,
- packageId: item.packageId ?? null,
- customLookCount: item.customLookCount ?? null,
- customPhotoCount: item.customPhotoCount ?? null,
- modelGender: item.modelGender ?? null,
- modelNotes: item.modelNotes ?? null,
- talentId: item.talentId ?? null,
- quantity: item.quantity ?? 1,
- }));
+ const templateItems = pendingOrder
+ ? [
+ {
+ productId: pendingOrder.productId ?? null,
+ packageId: pendingOrder.packageId ?? null,
+ customLookCount: pendingOrder.customLookCount ?? null,
+ customPhotoCount: pendingOrder.customPhotoCount ?? null,
+ modelGender: pendingOrder.modelGender ?? null,
+ modelNotes: pendingOrder.modelNotes ?? null,
+ talentId: null,
+ quantity: pendingOrder.quantity ?? 1,
+ },
+ ]
+ : [];
 
  // Kirim ke server: insert DB + kirim email dilakukan di server
  const res = await fetch("/api/public/requests", {
@@ -190,7 +258,7 @@ export default function RequestPage() {
  preferredDate: validated.preferredDate || null,
  notes: validated.notes || null,
  consent: validated.consent,
- ...(customBody ? { type: "CUSTOM", custom: customBody } : { items: cartItems }),
+ ...(customBody ? { type: "CUSTOM", custom: customBody } : { items: templateItems }),
  }),
  });
 
@@ -208,17 +276,14 @@ export default function RequestPage() {
 
  const requestNumber = result.requestNumber;
 
- // Clear cart
- localStorage.removeItem("ekatalog_cart");
- window.dispatchEvent(new Event("ekatalog:cart-change"));
+ localStorage.removeItem("ekatalog_pending_order");
 
  setSubmitted(true);
  setRequestNumber(requestNumber);
- } catch (err: any) {
+ } catch (err: unknown) {
  console.error("Submit error:", err);
- setErrors({
- _form: err?.message || "Terjadi kesalahan. Silakan coba lagi.",
- });
+ const message = err instanceof Error ? err.message : "Terjadi kesalahan. Silakan coba lagi.";
+ setErrors({ _form: message });
  } finally {
  setSubmitting(false);
  }
@@ -287,45 +352,63 @@ export default function RequestPage() {
  mengirim konfirmasi ke email Anda.
  </p>
 
- <div
- role="tablist"
- aria-label="Jenis permintaan"
- className="mb-6 grid grid-cols-2 gap-2 rounded-lg bg-zinc-100 p-1"
- >
- {(
- [
- ["template", "Sesuai template produk"],
- ["custom", "Customize"],
- ] as const
- ).map(([value, label]) => (
- <button
- key={value}
- type="button"
- role="tab"
- aria-selected={mode === value}
- onClick={() => {
- setMode(value);
- setErrors({});
- }}
- className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
- mode === value
- ? "bg-white text-foreground shadow-sm"
- : "text-zinc-500 hover:text-zinc-700"
- }`}
- >
- {label}
- </button>
- ))}
- </div>
-
- {mode === "template" && cart.length === 0 && (
- <p className="mb-6 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
- Keranjang Anda masih kosong.{" "}
- <Link href="/katalog" className="font-medium underline">
- Pilih produk di katalog
- </Link>{" "}
- terlebih dahulu, atau gunakan tab Customize untuk brief sendiri.
+ {!orderReady ? (
+ <div className="mb-6 h-10 animate-pulse rounded-lg bg-zinc-100" />
+ ) : pendingOrder ? (
+ <div className="mb-6 rounded-lg border border-zinc-200 bg-zinc-50 p-4">
+ <p className="mb-3 text-xs font-medium uppercase tracking-[0.14em] text-zinc-500">
+ Pesanan produk
  </p>
+ <div className="flex gap-4">
+ <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg bg-zinc-100">
+ {pendingOrder.productThumbnail ? (
+ <Image
+ src={pendingOrder.productThumbnail}
+ alt={pendingOrder.productName || "Produk"}
+ fill
+ className="object-cover"
+ sizes="80px"
+ />
+ ) : (
+ <ImagePlaceholder label={pendingOrder.productName || "Produk"} />
+ )}
+ </div>
+ <div className="min-w-0 flex-1 text-sm">
+ <div className="font-medium text-foreground">
+ {pendingOrder.productName || "Produk dipilih"}
+ </div>
+ <div className="mt-1 text-zinc-600">
+ {pendingOrder.packageId
+ ? pendingOrder.packageName || "Paket dipilih"
+ : pendingOrder.customLookCount && pendingOrder.customPhotoCount
+ ? `Sesuai kebutuhan • ${pendingOrder.customLookCount} look • ${pendingOrder.customPhotoCount} foto`
+ : "Paket dipilih"}
+ </div>
+ {pendingOrder.modelGender && (
+ <div className="mt-1 text-xs text-zinc-500">
+ Model: {modelGenderLabel(pendingOrder.modelGender)}
+ </div>
+ )}
+ {pendingOrder.modelNotes && (
+ <div className="mt-0.5 line-clamp-2 text-xs text-zinc-400">
+ Catatan: {pendingOrder.modelNotes}
+ </div>
+ )}
+ <div className="mt-1 text-xs text-zinc-500">Jumlah: {pendingOrder.quantity}</div>
+ </div>
+ </div>
+ <p className="mt-3 text-xs text-zinc-500">
+ <Link href={pendingOrder.productSlug ? `/produk/${pendingOrder.productSlug}` : "/katalog"} className="underline underline-offset-2 hover:text-foreground">
+ Ubah pilihan
+ </Link>
+ </p>
+ </div>
+ ) : (
+ <div className="mb-6">
+ <p className="inline-flex rounded-md bg-zinc-100 px-3 py-2 text-sm font-medium text-foreground">
+ Customize
+ </p>
+ </div>
  )}
 
  <form onSubmit={handleSubmit} className="space-y-5" noValidate>
@@ -572,7 +655,7 @@ export default function RequestPage() {
  <div className="pt-4">
  <button
  type="submit"
- disabled={submitting || refImages.some((i) => i.status === "uploading")}
+ disabled={submitting || !orderReady || refImages.some((i) => i.status === "uploading")}
  className="w-full py-3 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 disabled:opacity-70 transition-colors flex items-center justify-center gap-2"
  >
  {submitting ? (
@@ -590,8 +673,8 @@ export default function RequestPage() {
  </div>
 
  <div className="mt-6 text-xs text-zinc-500 text-center border-t border-zinc-100 pt-4">
- {mode === "template"
- ? `Keranjang Anda saat ini berisi ${cart.length} item. Harga bersifat estimasi hingga disepakati dengan admin.`
+ {mode === "template" && pendingOrder
+ ? "Harga bersifat estimasi hingga disepakati dengan admin."
  : "Harga bersifat estimasi hingga disepakati dengan admin."}
  </div>
  </form>

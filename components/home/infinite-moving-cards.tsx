@@ -27,16 +27,29 @@ export function TestimonialCard({
   return (
     <figure
       className={cn(
-        "flex h-full flex-col justify-between border border-line bg-white p-6 sm:p-7",
+        "group flex h-full flex-col justify-between border border-line bg-[#fbf8f3] p-6 transition-colors duration-300 hover:border-accent/30 hover:bg-[#fffaf4] sm:p-8",
         className
       )}
     >
-      <blockquote className="text-[15px] leading-relaxed text-ink">
-        {item.quote}
-      </blockquote>
-      <figcaption className="mt-6 text-sm">
-        <span className="block font-medium text-ink">{item.name}</span>
-        {item.title && <span className="block text-muted">{item.title}</span>}
+      <div>
+        <div className="flex items-center justify-between gap-4">
+          <span
+            aria-hidden
+            className="font-display text-4xl leading-none text-accent/35"
+          >
+            “
+          </span>
+          <span className="h-px flex-1 bg-line" aria-hidden />
+        </div>
+        <blockquote className="mt-5 text-[15px] leading-relaxed text-ink/85 sm:text-base">
+          {item.quote}
+        </blockquote>
+      </div>
+      <figcaption className="mt-8 border-t border-line pt-5 text-sm">
+        <span className="block font-display text-base font-bold tracking-[-0.01em] text-ink">
+          {item.name}
+        </span>
+        {item.title && <span className="mt-1 block text-muted">{item.title}</span>}
       </figcaption>
     </figure>
   );
@@ -70,13 +83,10 @@ export function InfiniteMovingCards({
   const list = (hidden: boolean) => (
     <ul
       aria-hidden={hidden || undefined}
-      className={cn(
-        "flex shrink-0 gap-4 pr-4",
-        hidden && "motion-reduce:hidden"
-      )}
+      className={cn("flex shrink-0 gap-4 pr-4", hidden && "motion-reduce:hidden")}
     >
       {copy.map((item, i) => (
-        <li key={`${item.id}-${i}`} className="flex w-[300px] shrink-0 sm:w-[380px]">
+        <li key={`${item.id}-${i}`} className="flex w-[300px] shrink-0 sm:w-[390px]">
           <TestimonialCard item={item} className="w-full" />
         </li>
       ))}

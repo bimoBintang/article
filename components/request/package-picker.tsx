@@ -40,7 +40,7 @@ export type ResolvedPackage =
     }
   | { ok: false; error: string };
 
-/** Validasi pilihan paket dan ubah menjadi nilai yang dikirim ke keranjang/API. */
+/** Validasi pilihan paket dan ubah menjadi nilai yang dikirim ke API permintaan. */
 export function resolvePackageSelection(sel: PackageSelection): ResolvedPackage {
   if (!sel.selected) {
     return { ok: false, error: "Silakan pilih paket terlebih dahulu." };

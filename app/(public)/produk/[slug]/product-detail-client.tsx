@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { FlyToCartLayer, flyToCart } from "@/components/cart/fly-to-cart";
-import { ShoppingCart, Plus, Minus, Box, Images, Check } from "lucide-react";
-import type { CartItem, Product, Package, ProductImage } from "@/types";
+import { useRouter } from "next/navigation";
+import { ArrowRight, Plus, Minus, Box, Images } from "lucide-react";
+import type { Product, Package, ProductImage } from "@/types";
 import type { PublicSettings } from "@/lib/settings";
 import { displayPrice } from "@/lib/price";
 import { Breadcrumb } from "@/components/seo/breadcrumb";
@@ -59,15 +58,12 @@ export default function ProductDetailClient({
  images: ProductImage[];
  settings: PublicSettings;
 }) {
+ const router = useRouter();
  const [pkgSel, setPkgSel] = useState<PackageSelection>(EMPTY_PACKAGE_SELECTION);
  const [model, setModel] = useState<ModelSelection>(EMPTY_MODEL_SELECTION);
  const [formError, setFormError] = useState("");
  const errorRef = useRef<HTMLParagraphElement>(null);
  const [quantity, setQuantity] = useState(1);
- // true selama 1,6 detik setelah menambah ke keranjang (umpan balik tombol)
- const [added, setAdded] = useState(false);
- const addedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
- useEffect(() => () => { if (addedTimer.current) clearTimeout(addedTimer.current); }, []);
 
  const hasModel3d = Boolean(modelAsset?.file_url);
  const hasGallery = images.length > 0;
@@ -75,15 +71,14 @@ export default function ProductDetailClient({
  hasModel3d ? "3d" : "gallery"
  );
 
- // Pesan kesalahan muncul di kartu opsi; di layar kecil tombol keranjang ada di
- // bar bawah, jadi gulirkan pesannya ke tengah layar supaya terlihat.
+ // Pesan kesalahan muncul di kartu opsi; gulirkan ke tengah layar supaya terlihat.
  useEffect(() => {
  if (formError) {
  errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
  }
  }, [formError]);
 
- function addToCart(trigger: HTMLElement) {
+ function orderNow() {
  setFormError("");
  const resolved = resolvePackageSelection(pkgSel);
  if (!resolved.ok) {
@@ -91,8 +86,11 @@ export default function ProductDetailClient({
  return;
  }
 
- const cartItem: CartItem = {
+ const pendingOrder = {
  productId: product.id,
+ productName: product.name,
+ productSlug: product.slug,
+ productThumbnail: product.thumbnail_url ?? images[0]?.image_url ?? null,
  packageId: resolved.packageId,
  customLookCount: resolved.customLookCount,
  customPhotoCount: resolved.customPhotoCount,
@@ -100,25 +98,12 @@ export default function ProductDetailClient({
  modelNotes: model.notes.trim() || null,
  quantity,
  };
- const existing = localStorage.getItem("ekatalog_cart");
- const cart = existing ? JSON.parse(existing) : [];
- cart.push(cartItem);
- localStorage.setItem("ekatalog_cart", JSON.stringify(cart));
- // Foto produk terbang ke header; jumlah keranjang berubah saat foto tiba.
- // Tanpa animasi (mengurangi gerak dsb.), perbarui jumlah di header langsung.
- const flying = flyToCart(
- trigger,
- product.thumbnail_url ?? images[0]?.image_url ?? null
- );
- if (!flying) window.dispatchEvent(new Event("ekatalog:cart-change"));
- setAdded(true);
- if (addedTimer.current) clearTimeout(addedTimer.current);
- addedTimer.current = setTimeout(() => setAdded(false), 1600);
+ localStorage.setItem("ekatalog_pending_order", JSON.stringify(pendingOrder));
+ router.push("/request?from=product");
  }
 
  return (
  <div className="min-h-screen">
- <FlyToCartLayer />
  <div className="mx-auto max-w-7xl px-4 py-8">
  <Breadcrumb
  items={[
@@ -175,10 +160,10 @@ export default function ProductDetailClient({
  posterUrl={
  modelAsset?.poster_url || product.thumbnail_url || undefined
  }
- className="h-[500px] w-full"
+ className="h-[340px] w-full sm:h-[460px] lg:h-[520px]"
  />
  ) : (
- <div className="p-4">
+ <div className="p-3 sm:p-4">
  <ProductGallery
  images={images.map((i) => ({
  id: i.id,
@@ -191,14 +176,19 @@ export default function ProductDetailClient({
  </div>
  )}
 
- <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 p-4">
- <h1 className="text-lg font-bold text-foreground">{product.name}</h1>
- <span className="font-semibold text-primary">
+ <div className="flex flex-wrap items-start justify-between gap-3 border-t border-zinc-100 p-4 sm:p-5">
+ <div className="min-w-0">
+ <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted">{product.category}</p>
+ <h1 className="mt-1 font-display text-2xl font-extrabold tracking-[-0.02em] text-foreground">{product.name}</h1>
+ </div>
+ <span className="shrink-0 text-base font-semibold text-primary">
  {displayPrice(product.base_price, settings.show_product_price)}
  </span>
  </div>
+ </div>
+
  {product.description && (
- <section className="mt-6 rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+ <section className="mt-6 rounded-xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6">
  <h2 className="mb-3 text-base font-bold text-foreground">
  Deskripsi Produk
  </h2>
@@ -207,7 +197,6 @@ export default function ProductDetailClient({
  </p>
  </section>
  )}
- </div>
  </div>
 
  {/* Right: Options & Cart */}
@@ -265,22 +254,11 @@ export default function ProductDetailClient({
  )}
 
  <button
- onClick={(e) => addToCart(e.currentTarget)}
- className={`mt-6 flex w-full items-center justify-center gap-2 rounded-lg py-3 font-medium text-white transition-colors ${
- added ? "bg-green-600" : "bg-primary hover:bg-primary/90"
- }`}
+ onClick={orderNow}
+ className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-3 font-medium text-white transition-colors hover:bg-primary/90"
  >
- {added ? (
- <>
- <Check className="h-4 w-4" />
- Ditambahkan
- </>
- ) : (
- <>
- <ShoppingCart className="h-4 w-4" />
- Tambah ke Keranjang
- </>
- )}
+ Pesan sekarang
+ <ArrowRight className="h-4 w-4" />
  </button>
 
  <div className="mt-4 text-center text-xs text-zinc-500">

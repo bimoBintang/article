@@ -2,15 +2,12 @@
  * Pilihan jenis model untuk permintaan pemotretan.
  *
  * Berkas ini sengaja berisi data murni (tanpa import React atau database)
- * supaya aman dipakai di halaman produk, keranjang, API, dan email.
+ * supaya aman dipakai di halaman produk, permintaan, API, dan email.
  * Menambah pilihan baru cukup menambah satu entri di sini.
  */
 export const MODEL_GENDERS = [
   { value: "male", label: "Pria" },
-  { value: "male-female", label: "Pria & Wanita" },
   { value: "female", label: "Wanita" },
-  { value: "male-male", label: "Pria & Pria" },
-  { value: "female-female", label: "Wanita & Wanita" },
   { value: "mixed", label: "Campur" },
 ] as const;
 

@@ -12,6 +12,12 @@
  */
 export const HERO_TEMPLATES = [
   {
+    id: "featured-photo",
+    name: "Foto unggulan",
+    description:
+      "Satu foto produk besar beresolusi tinggi dengan kartu info mengambang. Fokus pada detail produk.",
+  },
+  {
     id: "orbit-3d",
     name: "Orbit 3D",
     description:
@@ -39,7 +45,7 @@ export const HERO_TEMPLATES = [
     id: "coverflow",
     name: "Coverflow Carousel",
     description:
-      "Satu foto di tengah dengan kartu yang sedikit miring di sisinya. Koleksi berganti pelan di beranda dan bisa digeser secara manual.",
+      "Foto produk bertumpuk dengan satu foto utama di tengah. Di beranda, koleksi berganti otomatis dan bisa digeser.",
   },
   {
     id: "column-360",
@@ -52,7 +58,7 @@ export const HERO_TEMPLATES = [
 export type HeroTemplateId = (typeof HERO_TEMPLATES)[number]["id"];
 
 /** Template yang dipakai sebelum admin memilih apa pun. */
-export const DEFAULT_HERO_TEMPLATE: HeroTemplateId = "orbit-3d";
+export const DEFAULT_HERO_TEMPLATE: HeroTemplateId = "featured-photo";
 
 export const HERO_TEMPLATE_IDS = HERO_TEMPLATES.map((t) => t.id) as [
   HeroTemplateId,

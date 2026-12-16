@@ -81,7 +81,7 @@ export type Request = {
   personal_data_consent: boolean;
   status_token: string | null;
   total_estimated: number | null;
-  /** TEMPLATE = dari keranjang produk; CUSTOM = brief sendiri + referensi. */
+  /** TEMPLATE = dari pesanan template produk; CUSTOM = brief sendiri + referensi. */
   request_type: "TEMPLATE" | "CUSTOM";
   custom_title: string | null;
   custom_description: string | null;
@@ -140,23 +140,6 @@ export type PaymentInstructions =
   | { type: "va"; bank: string; vaNumber: string }
   | { type: "qris"; qrUrl: string | null; qrString: string | null }
   | { type: "gopay"; deeplinkUrl: string | null; qrUrl: string | null };
-
-/**
- * Item keranjang (localStorage "ekatalog_cart").
- * `talentId` hanya ada di keranjang lama dari sebelum pilihan jenis model;
- * tetap diterima agar keranjang itu tidak rusak.
- */
-export type CartItem = {
-  productId: string;
-  /** Kosong untuk opsi "Sesuai kebutuhan". */
-  packageId?: string | null;
-  customLookCount?: number | null;
-  customPhotoCount?: number | null;
-  modelGender?: string | null;
-  modelNotes?: string | null;
-  talentId?: string | null;
-  quantity: number;
-};
 
 export type AnalyticsEvent = {
   id: string;

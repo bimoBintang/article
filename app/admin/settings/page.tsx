@@ -20,19 +20,19 @@ const TOGGLES: Toggle[] = [
     key: "show_product_price",
     title: "Tampilkan Harga Produk",
     description:
-      "Harga dasar produk (Harga Dasar) di katalog, halaman detail produk, dan keranjang.",
+      "Harga dasar produk (Harga Dasar) di katalog dan halaman detail produk.",
     icon: Package,
     affected:
-      " disembunyikan di beranda, katalog, detail produk, keranjang, dan tabel admin Produk.",
+      " disembunyikan di beranda, katalog, detail produk, dan tabel admin Produk.",
   },
   {
     key: "show_package_price",
     title: "Tampilkan Harga Paket",
     description:
-      "Harga paket pemotretan (Basic, Standard, Premium) di halaman detail produk dan keranjang.",
+      "Harga paket pemotretan (Basic, Standard, Premium) di halaman detail produk dan permintaan.",
     icon: Save,
     affected:
-      " disembunyikan di detail produk, keranjang, tabel admin Paket, dan total estimasi permintaan.",
+      " disembunyikan di detail produk, tabel admin Paket, dan total estimasi permintaan.",
   },
   {
     key: "show_additional_fee",

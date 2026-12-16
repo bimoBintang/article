@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 const FOOTER_LINKS = [
@@ -13,7 +14,6 @@ const FOOTER_LINKS = [
     title: "Pemesanan",
     links: [
       { label: "Cara kerja", href: "/#cara-kerja" },
-      { label: "Keranjang", href: "/keranjang" },
       { label: "Ajukan permintaan", href: "/request" },
     ],
   },
@@ -26,8 +26,14 @@ export function SiteFooter() {
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-12 md:gap-12">
           {/* Brand */}
           <div className="col-span-2 md:col-span-5">
-            <Link href="/" className="font-display font-extrabold text-2xl tracking-[-0.03em] [word-spacing:0.06em] text-ink">
-              Article
+            <Link href="/" aria-label="Beranda" className="inline-flex items-center">
+              <Image
+                src="/logo.png"
+                alt="Logo"
+                width={220}
+                height={147}
+                className="h-14 w-auto"
+              />
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
               Booking pemotretan produk untuk brand fashion UMKM. Lihat produk
@@ -80,7 +86,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-12 flex flex-col justify-between sm:mt-16 gap-2 border-t border-line pt-6 text-xs text-muted sm:flex-row">
-          <p>&copy; {new Date().getFullYear()} Article</p>
+          <p>&copy; {new Date().getFullYear()}</p>
           <p>Harga dan layanan dapat berubah sewaktu-waktu.</p>
         </div>
       </div>

@@ -14,7 +14,7 @@ const STEPS = [
   },
   {
     title: "Susun kebutuhan",
-    desc: "Masukkan produk ke keranjang, lalu tentukan paket pemotretan dan model yang Anda mau.",
+    desc: "Pilih paket pemotretan dan model yang Anda mau, lalu pesan langsung dari halaman produk.",
   },
   {
     title: "Kirim permintaan",
@@ -54,11 +54,17 @@ export function HowItWorks() {
   return (
     <section id="cara-kerja" className="scroll-mt-24 border-t border-line py-16 sm:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Reveal className="max-w-2xl">
-          <Kicker>Cara kerja</Kicker>
+        <Reveal className="max-w-3xl">
+          <div className="flex items-center gap-4">
+            <span className="font-mono text-[11px] tracking-[0.18em] text-accent">02</span>
+            <Kicker>Cara kerja</Kicker>
+          </div>
           <h2 className="mt-4 font-display font-extrabold text-2xl leading-none tracking-[-0.03em] [word-spacing:0.06em] text-ink sm:text-5xl">
             Tiga langkah dari katalog ke studio.
           </h2>
+          <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
+            Proses yang rapi dari awal, agar Anda cukup fokus pada produk dan hasil fotonya.
+          </p>
         </Reveal>
 
         <StepsAnimated steps={STEPS} />
@@ -73,7 +79,10 @@ export function Features() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:gap-12 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8">
         <div className="lg:col-span-5">
           <Reveal className="lg:sticky lg:top-28">
-            <Kicker>Layanan</Kicker>
+            <div className="flex items-center gap-4">
+              <span className="font-mono text-[11px] tracking-[0.18em] text-accent">03</span>
+              <Kicker>Layanan</Kicker>
+            </div>
             <h2 className="mt-4 font-display font-extrabold text-2xl leading-none tracking-[-0.03em] [word-spacing:0.06em] text-ink sm:text-5xl">
               Produk terlihat jelas, prosesnya singkat.
             </h2>
@@ -81,6 +90,7 @@ export function Features() {
               Dirancang untuk brand fashion UMKM yang ingin katalognya tampil
               rapi tanpa harus bolak-balik chat berhari-hari.
             </p>
+            <div className="mt-8 hidden h-px w-24 bg-accent/50 sm:block" aria-hidden />
           </Reveal>
         </div>
 
@@ -89,12 +99,20 @@ export function Features() {
             <Reveal
               key={feature.title}
               delay={i * 0.06}
-              className="border border-line p-4 sm:grid sm:grid-cols-5 sm:gap-8 sm:border-0 sm:px-0 sm:py-7"
+              className="group border border-line bg-paper/40 p-4 transition-colors duration-300 hover:border-accent/30 hover:bg-[#fbf8f3] sm:grid sm:grid-cols-5 sm:gap-8 sm:border-0 sm:bg-transparent sm:px-0 sm:py-7 sm:hover:bg-transparent"
             >
               <dt className="text-sm font-medium text-ink sm:col-span-2 sm:text-base">
-                {feature.title}
+                <span className="mb-3 flex items-center gap-3">
+                  <span className="font-mono text-[10px] tracking-[0.16em] text-accent/80">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="h-px w-5 bg-line transition-colors duration-300 group-hover:bg-accent/40" aria-hidden />
+                </span>
+                <span className="block font-display text-[15px] font-bold leading-snug tracking-[-0.01em] text-ink sm:text-xl">
+                  {feature.title}
+                </span>
               </dt>
-              <dd className="mt-2 text-xs leading-relaxed text-muted sm:col-span-3 sm:mt-0 sm:text-sm">
+              <dd className="mt-2 text-xs leading-relaxed text-muted sm:col-span-3 sm:mt-0 sm:self-end sm:text-sm">
                 {feature.desc}
               </dd>
             </Reveal>
@@ -120,14 +138,20 @@ export function Testimonials({ items }: { items: MovingCardItem[] }) {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="max-w-2xl">
-          <Kicker>Testimoni</Kicker>
+          <div className="flex items-center gap-4">
+            <span className="font-mono text-[11px] tracking-[0.18em] text-accent">04</span>
+            <Kicker>Testimoni</Kicker>
+          </div>
           <h2 className="mt-4 font-display font-extrabold text-2xl leading-none tracking-[-0.03em] [word-spacing:0.06em] text-ink sm:text-5xl">
             Kata mereka tentang prosesnya.
           </h2>
+          <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
+            Cerita singkat dari brand yang sudah merapikan cara menampilkan produknya.
+          </p>
         </Reveal>
       </div>
 
-      <Reveal className="mt-14">
+      <Reveal className="mt-14 sm:mt-16">
         {items.length >= 3 ? (
           <InfiniteMovingCards items={items} />
         ) : (

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { query } from "@/lib/db";
 import { getHeroTemplate, getSettings } from "@/lib/settings";
 import { HeroVisual, type HomeProduct } from "@/components/home/hero-visual";
@@ -62,11 +63,15 @@ export const metadata: Metadata = {
   },
 };
 
-type Stats = {
-  products: number;
-  models: number;
-  packages: number;
-};
+/**
+ * GANTI DENGAN DATA RIIL STUDIO ANDA.
+ * Ditampilkan di bawah tombol CTA hero.
+ */
+const SOCIAL_PROOF = [
+  { value: "500+", label: "Brand UMKM ditangani" },
+  { value: "3 Hari", label: "Estimasi pengerjaan" },
+  { value: "Konsultasi Gratis", label: "Foto berkualitas profesional" },
+];
 
 /** Ambil produk terbit untuk ditampilkan di beranda. */
 async function getFeaturedProducts(): Promise<HomeProduct[]> {
@@ -80,21 +85,6 @@ async function getFeaturedProducts(): Promise<HomeProduct[]> {
     );
   } catch {
     return [];
-  }
-}
-
-/** Hitung statistik ringkas untuk bagian hero. */
-async function getStats(): Promise<Stats> {
-  try {
-    const rows = await query<Stats>(
-      `SELECT
-         (SELECT COUNT(*) FROM products WHERE is_published = true) AS products,
-         (SELECT COUNT(*) FROM talents) AS models,
-         (SELECT COUNT(*) FROM packages WHERE is_active = true) AS packages`
-    );
-    return rows[0] ?? { products: 0, models: 0, packages: 0 };
-  } catch {
-    return { products: 0, models: 0, packages: 0 };
   }
 }
 
@@ -128,10 +118,9 @@ async function getTestimonials(): Promise<
 }
 
 export default async function Home() {
-  const [products, stats, ids3d, settings, testimonials, heroTemplate] =
+  const [products, ids3d, settings, testimonials, heroTemplate] =
     await Promise.all([
       getFeaturedProducts(),
-      getStats(),
       getProductsWith3d(),
       getSettings(),
       getTestimonials(),
@@ -146,12 +135,7 @@ export default async function Home() {
   const featured = rest.length >= 2 ? rest.slice(0, 4) : products.slice(0, 4);
   const with3d = new Set(ids3d);
 
-  // COUNT(*) dari Postgres tiba sebagai string; tampilkan yang bernilai saja
-  const statItems = [
-    { value: Number(stats.products), label: "Produk di katalog" },
-    { value: Number(stats.models), label: "Model tersedia" },
-    { value: Number(stats.packages), label: "Paket pemotretan" },
-  ].filter((s) => s.value > 0);
+
 
   return (
     <>
@@ -160,8 +144,8 @@ export default async function Home() {
 
       {/* ===================== HERO ===================== */}
       <section>
-        <div className="mx-auto grid max-w-7xl gap-16 px-4 pb-24 pt-10 sm:px-6 sm:pt-16 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:pb-32 lg:pt-20">
-          <div className="flex flex-col lg:col-span-6 lg:pt-8">
+        <div className="mx-auto grid max-w-7xl gap-16 px-4 pb-24 pt-10 sm:px-10 sm:pt-16 lg:grid-cols-12 lg:gap-12 lg:px-2 lg:pb-32 lg:pt-8">
+          <div className="flex flex-col lg:col-span-6 lg:pt-4">
             <div className="animate-rise">
               <Kicker>Studio foto produk · Fashion UMKM</Kicker>
             </div>
@@ -175,7 +159,7 @@ export default async function Home() {
             </h1>
 
             <p
-              className="animate-rise mt-8 max-w-md text-base leading-relaxed text-muted sm:text-lg"
+              className="animate-rise mt-4 max-w-md text-base leading-relaxed text-muted sm:text-lg"
               style={{ animationDelay: "120ms" }}
             >
               Lihat koleksi dengan preview 3D, pilih model dan paket
@@ -189,7 +173,7 @@ export default async function Home() {
             >
               <Link
                 href="/katalog"
-                className="inline-flex items-center justify-center bg-ink px-7 py-3.5 text-sm font-medium text-paper transition-colors hover:bg-zinc-800"
+                className="inline-flex items-center justify-center bg-accent px-7 py-3.5 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover"
               >
                 Lihat katalog
               </Link>
@@ -201,26 +185,25 @@ export default async function Home() {
               </Link>
             </div>
 
-            {/* {statItems.length > 0 && (
-              <dl
-                className="animate-rise mt-16 grid max-w-md grid-cols-3 gap-6 border-t border-line pt-6"
-                style={{ animationDelay: "240ms" }}
-              >
-                {statItems.map((s) => (
-                  <div key={s.label}>
-                    <dt className="sr-only">{s.label}</dt>
-                    <dd className="font-display font-extrabold text-3xl leading-none text-ink sm:text-4xl">
-                      {s.value.toLocaleString("id-ID")}
-                    </dd>
-                    <dd className="mt-2 text-xs text-muted">{s.label}</dd>
-                  </div>
-                ))}
-              </dl>
-            )} */}
+            <dl
+              className="animate-rise mt-10 grid max-w-md grid-cols-3 gap-6 border-t border-line pt-6"
+              style={{ animationDelay: "240ms" }}
+            >
+              {SOCIAL_PROOF.map((item) => (
+                <div key={item.label}>
+                  <dd className="font-display text-lg font-extrabold leading-tight tracking-[-0.02em] text-ink sm:text-xl">
+                    {item.value}
+                  </dd>
+                  <dt className="mt-1 text-[11px] leading-snug text-muted sm:text-xs">
+                    {item.label}
+                  </dt>
+                </div>
+              ))}
+            </dl>
           </div>
 
           <div
-            className="animate-rise lg:col-span-6"
+            className="animate-rise lg:col-span-5 lg:grid lg:place-items-center lg:pt-4"
             style={{ animationDelay: "120ms" }}
           >
             <HeroVisual products={heroProducts} template={heroTemplate} />
@@ -236,22 +219,31 @@ export default async function Home() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {featured.length > 0 ? (
             <>
-              <Reveal className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                  <Kicker>Koleksi terbaru</Kicker>
-                  <h2 className="mt-4 font-display font-extrabold text-2xl leading-none tracking-[-0.03em] [word-spacing:0.06em] text-ink sm:text-5xl">
+              <Reveal className="flex flex-col gap-6 border-b border-line pb-8 sm:flex-row sm:items-end sm:justify-between sm:pb-10">
+                <div className="max-w-2xl">
+                  <div className="flex items-center gap-4">
+                    <span className="font-mono text-[11px] tracking-[0.18em] text-accent">01</span>
+                    <Kicker>Koleksi terbaru</Kicker>
+                  </div>
+                  <h2 className="mt-4 font-display font-extrabold text-3xl leading-[0.95] tracking-[-0.03em] [word-spacing:0.06em] text-ink sm:text-5xl">
                     Baru masuk katalog
                   </h2>
+                  <p className="mt-4 max-w-md text-sm leading-relaxed text-muted sm:text-base">
+                    Pilihan terbaru dari studio, ditampilkan dengan detail yang rapi agar brand Anda terlihat lebih bernilai.
+                  </p>
                 </div>
                 <Link
                   href="/katalog"
-                  className="text-sm font-medium text-ink underline decoration-ink/30 underline-offset-[6px] transition-colors hover:decoration-ink"
+                  className="group inline-flex items-center gap-2 text-sm font-medium text-ink"
                 >
-                  Lihat semua produk
+                  <span className="border-b border-ink/30 pb-0.5 transition-colors group-hover:border-accent group-hover:text-accent">
+                    Lihat semua produk
+                  </span>
+                  <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
                 </Link>
               </Reveal>
 
-              <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-6 sm:mt-14 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-4">
+              <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:mt-14 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4">
                 {featured.map((product, i) => (
                   <Reveal key={product.id} delay={i * 0.06}>
                     <HomeProductCard

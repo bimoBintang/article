@@ -21,15 +21,10 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ["shopping", "business", "lifestyle"],
     icons: [
       {
-        src: "/icon.svg",
+        src: "/logo.png",
         sizes: "any",
-        type: "image/svg+xml",
-        purpose: "any",
-      },
-      {
-        src: "/apple-icon.png",
-        sizes: "180x180",
         type: "image/png",
+        purpose: "any",
       },
     ],
   };

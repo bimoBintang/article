@@ -9,7 +9,7 @@ import { getSiteUrl } from "@/lib/seo";
  *  - /katalog     daftar produk
  *  - /produk/*    halaman detail produk
  *
- * Yang tidak boleh: area admin, login, keranjang, form permintaan,
+ * Yang tidak boleh: area admin, login, form permintaan,
  * dan seluruh endpoint API.
  */
 export default function robots(): MetadataRoute.Robots {
@@ -24,7 +24,6 @@ export default function robots(): MetadataRoute.Robots {
           "/admin",
           "/api/",
           "/login",
-          "/keranjang",
           "/request",
         ],
       },

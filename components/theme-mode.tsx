@@ -12,7 +12,7 @@ export type AdminTheme = "light" | "dark";
 /**
  * Mengaktifkan tema gelap HANYA di area admin.
  *
- * Halaman publik (beranda, katalog, detail produk, keranjang, permintaan)
+ * Halaman publik (beranda, katalog, detail produk, permintaan)
  * selalu tampil terang, apa pun setelan sistem operasi pengguna atau pilihan
  * tema admin. Di area admin, tema mengikuti pilihan yang disimpan lewat
  * tombol ganti tema; bila belum pernah memilih, mengikuti setelan sistem.
